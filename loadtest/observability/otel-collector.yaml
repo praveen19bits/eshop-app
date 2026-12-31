@@ -1,0 +1,60 @@
+receivers:
+  docker_stats:
+    endpoint: unix:///var/run/docker.sock
+    collection_interval: 5s
+    # Docker 29 no longer accepts the receiver's old default version.
+    api_version: "1.44"
+    container_labels_to_resource_attributes:
+      - strict: com.docker.compose.project
+      - strict: com.docker.compose.service
+    metrics:
+      container.cpu.limit:
+        enabled: true
+      # Wrong with this Docker version; the dashboard uses container.cpu.usage.total instead.
+      container.cpu.utilization:
+        enabled: false
+  # JMeter's backend listener speaks the Graphite protocol. Turns
+  # "jmeter.get-product.ok.count" into jmeter_count{transaction="get-product",result="ok"}.
+  # Results: ok, ko (failed) and a (all). The transaction "all" is the sum of the others.
+  carbon:
+    endpoint: 0.0.0.0:2003
+    transport: tcp
+    parser:
+      type: regex
+      config:
+        rules:
+          - regexp: 'jmeter\.test\.(?P<name_0>[A-Za-z]+)'
+            name_prefix: jmeter_test_
+          # Percentiles end in "_0", as in "pct95_0"; the ending is left out.
+          - regexp: 'jmeter\.(?P<key_transaction>[^.]+)\.(?P<key_result>ok|ko|a)\.(?P<name_0>[a-z]+[0-9]*)(_0)?'
+            name_prefix: jmeter_
+
+processors:
+  filter/this_project:
+    metrics:
+      datapoint:
+        - resource.attributes["container.label.com.docker.compose.project"] != "eshop-loadtest"
+  # Resource attributes are not labels in Prometheus, so copy the two that are needed.
+  transform/labels:
+    metric_statements:
+      - set(datapoint.attributes["service"], resource.attributes["container.label.com.docker.compose.service"])
+      - set(datapoint.attributes["container"], resource.attributes["container.name"])
+
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    # Forget stopped containers and finished tests soon.
+    metric_expiration: 20s
+
+service:
+  telemetry:
+    metrics:
+      level: none
+  pipelines:
+    metrics/containers:
+      receivers: [docker_stats]
+      processors: [filter/this_project, transform/labels]
+      exporters: [prometheus]
+    metrics/jmeter:
+      receivers: [carbon]
+      exporters: [prometheus]

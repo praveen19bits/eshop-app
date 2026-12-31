@@ -1,0 +1,231 @@
+# Full stack for load tests. Settings are in .env next to this file.
+# A separate Docker project with its own database, so it never touches the dev data.
+#
+#   docker compose up -d --build      start everything except the load
+#   docker compose run --rm jmeter    seed the database, then run the load test
+#   docker compose run --rm jmeter capacity    seed, then find the most requests per second
+#   docker compose run --rm jmeter by-name     the same, only with searches by name
+#   docker compose run --rm jmeter burst       10,000 users for a minute, needs burst.env
+name: eshop-loadtest
+
+services:
+  # ---------- system under test ----------
+  lb:
+    image: nginx:1.30-alpine
+    ports:
+      - "127.0.0.1:${LB_PORT:-18081}:8080"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/nginx-health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app:
+    build: ..
+    image: eshop-app:loadtest
+    environment:
+      SPRING_PROFILES_ACTIVE: prod,loadtest
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/eshop
+      SPRING_DATASOURCE_USERNAME: eshop
+      SPRING_DATASOURCE_PASSWORD: eshop
+      TOMCAT_MAX_THREADS: ${TOMCAT_MAX_THREADS:-200}
+      TOMCAT_MIN_SPARE_THREADS: ${TOMCAT_MIN_SPARE_THREADS:-10}
+      TOMCAT_ACCEPT_COUNT: ${TOMCAT_ACCEPT_COUNT:-200}
+      TOMCAT_CONNECTION_TIMEOUT_MS: ${TOMCAT_CONNECTION_TIMEOUT_MS:-5000}
+      TOMCAT_KEEP_ALIVE_TIMEOUT_MS: ${TOMCAT_KEEP_ALIVE_TIMEOUT_MS:-60000}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+      DB_POOL_MIN_IDLE: ${DB_POOL_MIN_IDLE:-5}
+      DB_POOL_CONNECTION_TIMEOUT_MS: ${DB_POOL_CONNECTION_TIMEOUT_MS:-5000}
+      DB_POOL_MAX_LIFETIME_MS: ${DB_POOL_MAX_LIFETIME_MS:-1800000}
+    volumes:
+      - ./app/application-loadtest.properties:/app/config/application-loadtest.properties:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    deploy:
+      replicas: ${APP_REPLICAS:-2}
+      resources:
+        limits:
+          cpus: "${APP_CPUS:-1}"
+          memory: ${APP_MEMORY:-768m}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8081/actuator/health/readiness"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 120s
+
+  postgres:
+    image: postgres:19-alpine
+    command:
+      - postgres
+      - -c
+      - max_connections=${POSTGRES_MAX_CONNECTIONS:-100}
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - track_io_timing=on
+    environment:
+      POSTGRES_DB: eshop
+      POSTGRES_USER: eshop
+      POSTGRES_PASSWORD: eshop
+    ports:
+      - "127.0.0.1:${DB_PORT:-15432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./postgres/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "${POSTGRES_CPUS:-1}"
+          memory: ${POSTGRES_MEMORY:-1g}
+    healthcheck:
+      # Over TCP: during the first start PostgreSQL only listens on a socket until it is ready.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "eshop", "-d", "eshop"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # ---------- load, only started by "docker compose run" ----------
+  seed:
+    image: postgres:19-alpine
+    profiles: ["load"]
+    command: ["psql", "-h", "postgres", "-U", "eshop", "-d", "eshop", "-v", "products=${SEED_PRODUCTS:-1000}", "-f", "/seed.sql"]
+    environment:
+      PGPASSWORD: eshop
+    volumes:
+      - ./postgres/seed.sql:/seed.sql:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  jmeter:
+    build: ./jmeter
+    image: eshop-jmeter:loadtest
+    profiles: ["load"]
+    environment:
+      # Times in the HTML report and the log. The names of the result folders stay in UTC.
+      TZ: ${REPORT_TIME_ZONE:-UTC}
+      TARGET_HOST: lb
+      TARGET_PORT: "8080"
+      START_USERS: ${START_USERS:-20}
+      STEP_USERS: ${STEP_USERS:-20}
+      STEP_SECONDS: ${STEP_SECONDS:-40}
+      MAX_USERS: ${MAX_USERS:-400}
+      THINK_TIME_MIN_MS: ${THINK_TIME_MIN_MS:-250}
+      THINK_TIME_RANDOM_MS: ${THINK_TIME_RANDOM_MS:-500}
+      TIMEOUT_MS: ${TIMEOUT_MS:-10000}
+      PERCENT_LIST: ${PERCENT_LIST:-25}
+      PERCENT_GET: ${PERCENT_GET:-45}
+      PERCENT_NAME: ${PERCENT_NAME:-20}
+      PERCENT_WRITE: ${PERCENT_WRITE:-10}
+      MAX_P99_MS: ${MAX_P99_MS:-800}
+      P99_WINDOW_SECONDS: ${P99_WINDOW_SECONDS:-20}
+      P99_WARMUP_SECONDS: ${P99_WARMUP_SECONDS:-40}
+      REQUEST_SAMPLES: ${REQUEST_SAMPLES:-3}
+      # Only for the capacity tests
+      CAPACITY_STEP_RPS: ${CAPACITY_STEP_RPS:-20}
+      CAPACITY_MAX_RPS: ${CAPACITY_MAX_RPS:-400}
+      CAPACITY_STEP_SECONDS: ${CAPACITY_STEP_SECONDS:-30}
+      CAPACITY_WARMUP_SECONDS: ${CAPACITY_WARMUP_SECONDS:-60}
+      CAPACITY_DRAIN_SECONDS: ${CAPACITY_DRAIN_SECONDS:-600}
+      CAPACITY_MAX_IN_FLIGHT: ${CAPACITY_MAX_IN_FLIGHT:-500}
+      MAX_ERROR_PERCENT: ${MAX_ERROR_PERCENT:-1}
+      # Only for the burst, from burst.env
+      BURST_USERS: ${BURST_USERS:-}
+      BURST_USER_PAUSE_SECONDS: ${BURST_USER_PAUSE_SECONDS:-200}
+      BURST_SECONDS: ${BURST_SECONDS:-60}
+      BURST_WARMUP_RPS: ${BURST_WARMUP_RPS:-5}
+      BURST_WARMUP_SECONDS: ${BURST_WARMUP_SECONDS:-30}
+      BURST_MAX_IN_FLIGHT: ${BURST_MAX_IN_FLIGHT:-2000}
+      # Only for the link to the dashboard
+      GRAFANA_PORT: ${GRAFANA_PORT:-13001}
+      SEED_PRODUCTS: ${SEED_PRODUCTS:-1000}
+      # Only written to the results, to tell runs apart
+      APP_SETTINGS: ${APP_REPLICAS:-2} replicas, ${APP_CPUS:-1} CPU, ${APP_MEMORY:-768m}, ${TOMCAT_MAX_THREADS:-200} threads, pool ${DB_POOL_SIZE:-10}
+      HEAP: -Xms${JMETER_HEAP:-1g} -Xmx${JMETER_HEAP:-1g}
+    volumes:
+      - ./jmeter:/plans:ro
+      - ./results:/results
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+      lb:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
+      # Not needed for the load, but "run" starts only what is listed here,
+      # and without these the test leaves nothing to see in the dashboard.
+      grafana:
+        condition: service_started
+      prometheus:
+        condition: service_started
+      postgres-exporter:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          cpus: "${JMETER_CPUS:-2}"
+
+  # ---------- observability ----------
+  grafana:
+    image: grafana/grafana:13.4.1
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-13001}:3000"
+    environment:
+      # No login. Acceptable only because the port is bound to this computer.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/eshop-load-test.json
+      GF_DASHBOARDS_MIN_REFRESH_INTERVAL: 5s
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-19091}:9090"
+    volumes:
+      - ./observability/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+
+  # Collects CPU and memory of the containers from Docker, and the live numbers of JMeter.
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    # Root, because only root may read the Docker socket. "ro" does not limit what can be asked
+    # of Docker through it, so use this file only on a development computer.
+    user: "0:0"
+    volumes:
+      - ./observability/otel-collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    command:
+      - --collector.stat_statements
+      - --collector.stat_statements.include_query
+      - --collector.stat_statements.query_length=120
+      - --collector.stat_statements.limit=20
+      - --collector.long_running_transactions
+    environment:
+      DATA_SOURCE_URI: postgres:5432/eshop?sslmode=disable
+      DATA_SOURCE_USER: eshop
+      DATA_SOURCE_PASS: eshop
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  prometheus_data:
