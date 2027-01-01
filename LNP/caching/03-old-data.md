@@ -159,4 +159,4 @@ And some decisions should never use a copy. If we had a checkout, it would have 
 
 </details>
 
-**Next:** so far we have run one app. In lesson 4 we run two at the same time. Sam changes a price, and one of them doesn't know about it.
+**Next:** so far we have run one app. In [lesson 4](04-two-app-instances.md) we run two at the same time. Sam changes a price, and one of them doesn't know about it.
