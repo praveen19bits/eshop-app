@@ -5,7 +5,7 @@
 - **Time:** about 10 minutes
 - **Last updated:** 2027-01-01
 
-> **Already at lesson 3 or later?** Copies now expire after 60 seconds, so you get a new miss every minute, and the menu no longer waits for a restart.
+> **Already at lesson 3 or later?** Copies now expire after 60 seconds, so you get a new miss every minute, and the menu no longer waits for a restart. Since lesson 6, the settings of the menu are in `eshop.cache.categories.spec`.
 
 In lesson 1 the app asked the database the same question for every page. Now it remembers the answer.
 

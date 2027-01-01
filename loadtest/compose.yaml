@@ -33,6 +33,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/eshop
       SPRING_DATASOURCE_USERNAME: eshop
       SPRING_DATASOURCE_PASSWORD: eshop
+      SPRING_DATA_REDIS_HOST: redis
       TOMCAT_MAX_THREADS: ${TOMCAT_MAX_THREADS:-200}
       TOMCAT_MIN_SPARE_THREADS: ${TOMCAT_MIN_SPARE_THREADS:-10}
       TOMCAT_ACCEPT_COUNT: ${TOMCAT_ACCEPT_COUNT:-200}
@@ -46,6 +47,8 @@ services:
       - ./app/application-loadtest.properties:/app/config/application-loadtest.properties:ro
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     deploy:
       replicas: ${APP_REPLICAS:-2}
@@ -87,6 +90,15 @@ services:
     healthcheck:
       # Over TCP: during the first start PostgreSQL only listens on a socket until it is ready.
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "eshop", "-d", "eshop"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # The product cache, shared by all app replicas.
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 3s
       timeout: 3s
       retries: 20

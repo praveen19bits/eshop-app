@@ -48,6 +48,7 @@ flowchart LR
     N --> A2["app replica 2 ..."]
     A1 --> D[("PostgreSQL")]
     A2 --> D
+    A1 & A2 --> R[("Redis<br/>product cache")]
     A1 & A2 -.->|"JVM, Tomcat, HikariCP"| P["Prometheus"]
     D -.->|"postgres-exporter"| P
     J -.->|"live results"| O["OpenTelemetry<br/>collector"]

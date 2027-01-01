@@ -5,6 +5,8 @@
 - **Time:** about 15 minutes
 - **Last updated:** 2027-01-01
 
+> **Already at lesson 6 or later?** The product cache is in Redis now, so its expiry is in `eshop.cache.products.time-to-live`. The exercises still work the same.
+
 In lesson 2 we cached the menu, which almost never changes. Now we cache the product page, and prices do change.
 
 ## The problem

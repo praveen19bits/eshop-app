@@ -1,4 +1,4 @@
-# Local development database. Started automatically by spring-boot-docker-compose
+# Local development database and cache. Started automatically by spring-boot-docker-compose
 # on `./mvnw spring-boot:run`; the connection details are picked up from here.
 services:
   postgres:
@@ -16,5 +16,15 @@ services:
       retries: 10
     volumes:
       - postgres_data:/var/lib/postgresql
+  # Only a cache: everything in it can be read from PostgreSQL again.
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 volumes:
   postgres_data:

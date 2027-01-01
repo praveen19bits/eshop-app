@@ -12,7 +12,7 @@
       last changed <time th:text="${#temporals.format(product.updatedAt, 'd MMM yyyy, HH:mm:ss')}"></time>
     </p>
   </article>
-  <aside th:replace="~{fragments :: behind('J1: Priya sees the menu. J2: she opens the page of a product', 'The product and the menu come from the cache if a copy is there, at most 60 seconds old',
+  <aside th:replace="~{fragments :: behind('J1: Priya sees the menu. J2: she opens the page of a product', 'The product comes from Redis and the menu from the memory of this app, if a copy is there. Copies are at most 60 seconds old',
       ${'GET /api/categories and GET /api/products/' + product.id})}"></aside>
 </main>
 </html>

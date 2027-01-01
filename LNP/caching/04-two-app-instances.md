@@ -5,6 +5,8 @@
 - **Time:** about 10 minutes
 - **Last updated:** 2027-01-01
 
+> **Already at lesson 6 or later?** The product cache is in Redis now, so you can't see this problem any more. Only reading makes sense here.
+
 In lesson 3, Sam changed a price and Priya saw it at once. That was true because we ran **one** app. Now we run the same app twice, and change no code.
 
 ## Why run an app twice?

@@ -75,9 +75,9 @@ public class ProductService {
 	}
 
 	/**
-	 * Returns a single product, possibly from the cache. A change made outside this app instance
-	 * can take until the cache entry expires to show up. Use {@link #getCurrentProduct} before
-	 * changing a product.
+	 * Returns a single product, possibly from the cache. A change made outside this app, for
+	 * example directly in the database, can take until the cache entry expires to show up. Use
+	 * {@link #getCurrentProduct} before changing a product.
 	 * @throws ResourceNotFoundException if the product does not exist
 	 */
 	@Cacheable(CacheConfig.PRODUCTS)

@@ -10,12 +10,11 @@ import com.github.benmanes.caffeine.cache.stats.CacheStats;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
-import org.springframework.boot.cache.autoconfigure.CacheAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.caffeine.CaffeineCache;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
@@ -29,7 +28,6 @@ import static org.mockito.Mockito.verify;
 /** Runs the service with the real cache settings, but without a database. */
 @SpringBootTest(classes = { CacheConfig.class, CategoryService.class, CategoryCacheTests.Transactions.class },
 		webEnvironment = WebEnvironment.NONE)
-@ImportAutoConfiguration(CacheAutoConfiguration.class)
 class CategoryCacheTests {
 
 	@Autowired
@@ -40,6 +38,10 @@ class CategoryCacheTests {
 
 	@MockitoBean
 	private CategoryRepository repository;
+
+	/** The menu is not in Redis, so a fake one is enough. */
+	@MockitoBean
+	private RedisConnectionFactory redisConnectionFactory;
 
 	@MockitoBean
 	private PlatformTransactionManager transactionManager;

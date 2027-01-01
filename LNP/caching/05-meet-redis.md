@@ -166,4 +166,4 @@ It is 10:00. Redis holds the wall clock, and A and B both use Redis:
 
 </details>
 
-**Next:** in lesson 6 the app sends these commands itself. We move the product cache to Redis and repeat the test with two instances.
+**Next:** in [lesson 6](06-redis-in-the-app.md) the app sends these commands itself. We move the product cache to Redis and repeat the test with two instances.
