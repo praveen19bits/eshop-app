@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${product.name}, 'shopper', ~{::main})}">
+<main>
+  <nav th:replace="~{fragments :: menu(${categories})}"></nav>
+  <p><a th:href="@{/shop}">All products</a></p>
+  <article class="product">
+    <h1 th:text="${product.name}"></h1>
+    <p class="price" th:text="${product.price}"></p>
+    <p th:text="${product.description}" th:if="${product.description}"></p>
+    <p class="note">
+      Version <span th:text="${product.version}"></span>,
+      last changed <time th:text="${#temporals.format(product.updatedAt, 'd MMM yyyy, HH:mm:ss')}"></time>
+    </p>
+  </article>
+  <aside th:replace="~{fragments :: behind('J1: Priya sees the menu. J2: she opens the page of a product', 'Reads products. The menu comes from the cache after the first time',
+      ${'GET /api/categories and GET /api/products/' + product.id})}"></aside>
+</main>
+</html>

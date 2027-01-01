@@ -17,3 +17,13 @@ CREATE TABLE products (
 
 -- For GET /api/products?name=..., see "Search by name" in ../README.md.
 CREATE INDEX ix_products_name ON products (name);
+
+-- Keep in step with CategoryEntity.
+CREATE TABLE categories (
+    id         varchar(13)  PRIMARY KEY,
+    name       varchar(100) NOT NULL,
+    version    bigint       NOT NULL,
+    created_at timestamp(6) with time zone NOT NULL,
+    updated_at timestamp(6) with time zone NOT NULL,
+    CONSTRAINT uk_categories_name UNIQUE (name)
+);

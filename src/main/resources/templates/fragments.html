@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* What a page does, in the words of LNP/caching/00-start-here.md */-->
+<aside class="behind" th:fragment="behind(journey, access, api)" aria-label="Behind this page">
+  <dl>
+    <div><dt>Journey</dt><dd th:text="${journey}"></dd></div>
+    <div><dt>Database</dt><dd th:text="${access}"></dd></div>
+    <div><dt>Same as in the API</dt><dd><code th:text="${api}"></code></dd></div>
+  </dl>
+</aside>
+
+<!--/* Names only, no links: products get their category in lesson 7. */-->
+<nav class="menu" th:fragment="menu(categories)" aria-label="Categories">
+  <strong>Categories</strong>
+  <ul th:unless="${categories.isEmpty()}">
+    <li th:each="category : ${categories}" th:text="${category.name}"></li>
+  </ul>
+  <span th:if="${categories.isEmpty()}">None yet. Sam can <a th:href="@{/manage}">add the example data</a>.</span>
+</nav>
+
+<nav class="pages" th:fragment="pages(path, name, result)" th:if="${result.totalPages > 1}" aria-label="Pages">
+  <a th:if="${result.hasPrevious}" th:href="@{${path}(page=${result.pageNumber - 1},name=${name})}">Previous</a>
+  <span th:text="|Page ${result.pageNumber + 1} of ${result.totalPages}|"></span>
+  <a th:if="${result.hasNext}" th:href="@{${path}(page=${result.pageNumber + 1},name=${name})}">Next</a>
+</nav>
+</body>
+</html>

@@ -438,7 +438,7 @@ Change **one** setting at a time and run the same test again.
 - **Ignore the first steps after a start.** Java is slow until it has compiled the code that runs often. For numbers you want to compare, run the test twice and use the second run.
 - **The numbers are only valid on this computer.** Load generator, app and database share its CPUs. Use them to compare settings, not to predict production.
 - **A few products may be left over** after a test, from users that were stopped between create and delete. The next seed removes them.
-- **The table is created by [schema.sql](postgres/schema.sql), not by Hibernate**, because several replicas would create it at the same time. If you change `ProductEntity`, change this file too and recreate the database with `docker compose --profile load down -v`.
+- **The table is created by [schema.sql](postgres/schema.sql), not by Hibernate**, because several replicas would create it at the same time. If you change `ProductEntity` or `CategoryEntity`, change this file too and recreate the database with `docker compose --profile load down -v`.
 - **Only for a local computer.** Grafana has no login, the passwords are fixed, and the collector can read the Docker socket. All ports are bound to `127.0.0.1`.
 
 ### Edit the test plan in the JMeter window
@@ -454,7 +454,7 @@ Edit it in Grafana, then export it as JSON and replace [eshop-load-test.json](ob
 | Problem | Solution |
 |---|---|
 | "port is already allocated" | Change `LB_PORT`, `GRAFANA_PORT` or `PROMETHEUS_PORT` in `.env` |
-| App containers do not become healthy | `docker compose logs app`. "Schema validation" means that `schema.sql` and `ProductEntity` differ, see above |
+| App containers do not become healthy | `docker compose logs app`. "Schema validation" means that `schema.sql` and the entities differ, see above |
 | App container restarts during the test | Out of memory: raise `APP_MEMORY` |
 | Grafana does not open after a test | The containers were removed with `docker compose down`. Run `docker compose up -d --wait`, then open the link in `results/<time>/dashboard.txt`. The data is still there unless you used `down -v` |
 | Dashboard is empty | <http://localhost:19091/targets>: every target must be "UP" |

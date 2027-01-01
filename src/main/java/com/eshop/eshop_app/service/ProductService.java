@@ -1,5 +1,6 @@
 package com.eshop.eshop_app.service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -101,6 +102,22 @@ public class ProductService {
 		product.replaceDetails(cmd.sku(), cmd.name(), cmd.description(), cmd.price());
 		ProductResponse updated = save(product);
 		log.info("Product updated: id={}", updated.id());
+		return updated;
+	}
+
+	/**
+	 * Changes only the price of a product.
+	 * @param expectedVersion the version the user last saw
+	 * @throws ResourceNotFoundException if the product does not exist
+	 * @throws StaleVersionException if the expected version is not current
+	 */
+	@Transactional
+	public ProductResponse changePrice(ProductId id, BigDecimal price, long expectedVersion) {
+		ProductEntity product = this.productRepository.getRequired(id);
+		requireVersion(product, expectedVersion);
+		product.replaceDetails(product.getSku(), product.getName(), product.getDescription(), price);
+		ProductResponse updated = this.productMapper.toResponse(this.productRepository.saveAndFlush(product));
+		log.info("Product price changed: id={}", updated.id());
 		return updated;
 	}
 

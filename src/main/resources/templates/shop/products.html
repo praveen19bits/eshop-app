@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Shop', 'shopper', ~{::main})}">
+<main>
+  <nav th:replace="~{fragments :: menu(${categories})}"></nav>
+  <h1>Products</h1>
+  <form class="search" th:action="@{/shop}" method="get" role="search">
+    <label for="name">Exact name</label>
+    <input id="name" name="name" th:value="${name}" maxlength="200" placeholder="Desk lamp">
+    <button>Search</button>
+    <a th:unless="${name.isEmpty()}" th:href="@{/shop}">Show all</a>
+  </form>
+
+  <p class="empty" th:if="${products.data.isEmpty() and name.isEmpty()}">
+    The shop is empty. Sam can <a th:href="@{/manage}">add the example data</a>.
+  </p>
+  <p class="empty" th:if="${products.data.isEmpty() and !name.isEmpty()}">
+    No product is called "<span th:text="${name}"></span>". The search needs the whole name, with the same capital letters.
+  </p>
+
+  <ul class="products" th:unless="${products.data.isEmpty()}">
+    <li th:each="product : ${products.data}">
+      <a th:href="@{/shop/products/{id}(id=${product.id})}">
+        <span th:text="${product.name}"></span>
+        <strong th:text="${product.price}"></strong>
+      </a>
+    </li>
+  </ul>
+  <nav th:replace="~{fragments :: pages('/shop', ${name}, ${products})}"></nav>
+
+  <aside th:replace="~{fragments :: behind('J1: Priya sees the menu. Before J2: she looks for a product', 'Reads products. The menu comes from the cache after the first time',
+      ${'GET /api/categories and GET /api/products' + (name.isEmpty() ? '' : '?name=' + name)})}"></aside>
+</main>
+</html>

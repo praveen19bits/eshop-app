@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Not found', 'none', ~{::main})}">
+<main>
+  <h1>This product doesn't exist</h1>
+  <p>It may have been deleted. <a th:href="@{/shop}">Show all products</a></p>
+</main>
+</html>

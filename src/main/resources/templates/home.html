@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Choose a role', 'none', ~{::main})}">
+<main>
+  <h1>Who are you today?</h1>
+  <p class="lead">Pick a role and follow its journey. There is no login.</p>
+  <div class="roles">
+    <a class="role shopper" th:href="@{/shop}">
+      <h2>Priya, shopper</h2>
+      <p>Looks at products. Only reads.</p>
+      <strong>Open the shop</strong>
+    </a>
+    <a class="role manager" th:href="@{/manage}">
+      <h2>Sam, catalog manager</h2>
+      <p>Adds, changes and deletes products. Reads and writes.</p>
+      <strong>Manage products</strong>
+    </a>
+    <div class="role operations">
+      <h2>Alex, operations engineer</h2>
+      <p>Watches the database and the cache in Grafana, not in the shop.</p>
+      <strong>From lesson 7</strong>
+    </div>
+  </div>
+
+  <h2>The journeys</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>#</th><th>Role</th><th>Journey</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr><td>J1</td><td>Priya</td><td>Sees the category menu</td><td><a th:href="@{/shop}">Top of every shop page</a></td></tr>
+      <tr><td>J2</td><td>Priya</td><td>Opens the page of a product</td><td><a th:href="@{/shop}">Shop</a></td></tr>
+      <tr><td>J3</td><td>Sam</td><td>Changes a price</td><td><a th:href="@{/manage}">Manage products</a></td></tr>
+      <tr><td>J4</td><td>Priya</td><td>Looks at the bestsellers</td><td>Lesson 7</td></tr>
+      <tr><td>J5</td><td>Alex</td><td>Checks whether the cache protects the database</td><td>Lesson 7</td></tr>
+    </tbody>
+  </table>
+  </div>
+</main>
+</html>

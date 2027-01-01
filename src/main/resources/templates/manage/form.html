@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(${productId == null ? 'Add a product' : 'Edit product'}, 'manager', ~{::main})}">
+<main>
+  <p><a th:href="@{/manage}">All products</a></p>
+  <h1 th:text="${productId == null ? 'Add a product' : 'Edit product'}"></h1>
+  <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+  <form class="edit" th:object="${productForm}" method="post"
+        th:action="${productId == null} ? @{/manage/products} : @{/manage/products/{id}(id=${productId})}">
+    <input type="hidden" th:field="*{version}">
+
+    <label for="name">Name</label>
+    <input th:field="*{name}" maxlength="200" required autofocus
+           th:attr="aria-invalid=${#fields.hasErrors('name')}" aria-describedby="name-error">
+    <p id="name-error" class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+
+    <label for="sku">SKU, the unique product code</label>
+    <input th:field="*{sku}" maxlength="64" required
+           th:attr="aria-invalid=${#fields.hasErrors('sku')}" aria-describedby="sku-error">
+    <p id="sku-error" class="error" th:if="${#fields.hasErrors('sku')}" th:errors="*{sku}"></p>
+
+    <label for="description">Description (optional)</label>
+    <textarea th:field="*{description}" rows="4" maxlength="2000"
+              th:attr="aria-invalid=${#fields.hasErrors('description')}" aria-describedby="description-error"></textarea>
+    <p id="description-error" class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+
+    <label for="price">Price</label>
+    <input th:field="*{price}" inputmode="decimal" required
+           th:attr="aria-invalid=${#fields.hasErrors('price')}" aria-describedby="price-error">
+    <p id="price-error" class="error" th:if="${#fields.hasErrors('price')}">
+      Enter a price of 0 or more, with at most two decimals, for example 19.99.
+    </p>
+
+    <button th:text="${productId == null ? 'Add product' : 'Save changes'}"></button>
+  </form>
+  <aside th:replace="~{fragments :: behind(${productId == null ? 'Sam adds a product' : 'J3: Sam changes a product'},
+      'Writes products', ${productId == null ? 'POST /api/products' : 'PUT /api/products/' + productId})}"></aside>
+</main>
+</html>

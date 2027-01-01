@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Manage products', 'manager', ~{::main})}">
+<main>
+  <h1>Manage products</h1>
+  <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+  <p class="success" role="status" th:if="${message}">
+    <span th:text="${message}"></span>
+    <a th:if="${productId}" th:href="@{/shop/products/{id}(id=${productId})}">See what Priya sees</a>
+  </p>
+
+  <div class="toolbar">
+    <form class="search" th:action="@{/manage}" method="get" role="search">
+      <label for="name">Exact name</label>
+      <input id="name" name="name" th:value="${name}" maxlength="200" placeholder="Desk lamp">
+      <button>Search</button>
+      <a th:unless="${name.isEmpty()}" th:href="@{/manage}">Show all</a>
+    </form>
+    <a class="button" th:href="@{/manage/products/new}">Add a product</a>
+  </div>
+
+  <p class="empty" th:if="${products.data.isEmpty() and name.isEmpty()}">There are no products yet.</p>
+  <p class="empty" th:if="${products.data.isEmpty() and !name.isEmpty()}">
+    No product is called "<span th:text="${name}"></span>". The search needs the whole name, with the same capital letters.
+  </p>
+  <div class="scroll" th:unless="${products.data.isEmpty()}">
+  <table>
+    <thead><tr><th>Name</th><th>SKU</th><th class="number">Price</th><th class="number">Version</th><th>Actions</th></tr></thead>
+    <tbody>
+      <tr th:each="product : ${products.data}">
+        <td th:text="${product.name}"></td>
+        <td th:text="${product.sku}"></td>
+        <td class="number" th:text="${product.price}"></td>
+        <td class="number" th:text="${product.version}"></td>
+        <td>
+          <div class="actions">
+            <a th:href="@{/manage/products/{id}/price(id=${product.id})}"
+               th:aria-label="|Change the price of ${product.name}|">Change price</a>
+            <a th:href="@{/manage/products/{id}/edit(id=${product.id})}" th:aria-label="|Edit ${product.name}|">Edit</a>
+            <form th:action="@{/manage/products/{id}/delete(id=${product.id})}" method="post" th:data-name="${product.name}"
+                  onsubmit="return confirm('Delete ' + this.dataset.name + '? This cannot be undone.')">
+              <input type="hidden" name="version" th:value="${product.version}">
+              <input type="hidden" name="page" th:value="${products.pageNumber}">
+              <input type="hidden" name="name" th:value="${name}">
+              <button class="link" th:aria-label="|Delete ${product.name}|">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note" th:unless="${products.data.isEmpty()}"
+     th:with="first=${products.pageNumber * products.pageSize + 1}"
+     th:text="|Products ${first} to ${first + products.data.size() - 1} of ${products.totalElements}|"></p>
+  <nav th:replace="~{fragments :: pages('/manage', ${name}, ${products})}"></nav>
+
+  <form th:action="@{/manage/example-data}" method="post">
+    <button class="secondary">Add the example data</button>
+  </form>
+
+  <aside th:replace="~{fragments :: behind('Before J3: Sam looks for a product', 'Reads products',
+      ${name.isEmpty() ? 'GET /api/products' : 'GET /api/products?name=' + name})}"></aside>
+</main>
+</html>

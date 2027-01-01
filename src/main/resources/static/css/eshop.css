@@ -1,0 +1,51 @@
+/* Blue = shopper, orange = catalog manager, so you always see whose page you are on. */
+:root { --accent: #4a5560; --soft: #eef1f4; --line: #d5dbe1; --muted: #58636e; }
+.shopper { --accent: #0b5cad; --soft: #e8f1fb; }
+.manager { --accent: #9a4a00; --soft: #fdf0e3; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #1c242c; background: #fff; font: 1rem/1.5 system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: .5rem 2rem; align-items: center; padding: .75rem 1.5rem; border-bottom: 3px solid var(--accent); }
+header nav { display: flex; flex-wrap: wrap; gap: .25rem; }
+header nav a { padding: .35rem .75rem; border-radius: 6px; text-decoration: none; }
+header nav a[aria-current] { color: #fff; background: var(--accent); }
+.brand { color: inherit; font-size: 1.25rem; font-weight: 700; text-decoration: none; }
+main { max-width: 60rem; margin: 0 auto; padding: 1.5rem; }
+h1 { margin: .5rem 0 1rem; font-size: 1.75rem; line-height: 1.25; }
+h2 { font-size: 1.2rem; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.roles, .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; margin: 1.5rem 0; padding: 0; list-style: none; }
+.role { display: block; padding: 1rem 1.25rem; border-radius: 8px; color: inherit; background: var(--soft); text-decoration: none; }
+.role h2 { margin: 0; }
+.role strong { color: var(--accent); }
+a.role:hover, .products a:hover { box-shadow: 0 0 0 2px var(--accent); }
+.products a { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: 8px; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.menu { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-bottom: 1.5rem; padding: .6rem 1rem; border-radius: 8px; background: var(--soft); }
+.menu ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.menu li { padding: .15rem .75rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.price { margin: 0; color: var(--accent); font-size: 2.5rem; font-weight: 700; }
+.note { color: var(--muted); font-size: .9rem; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .6rem .75rem; border-bottom: 1px solid var(--line); text-align: left; }
+.number { text-align: right; font-variant-numeric: tabular-nums; }
+form { margin: 1.5rem 0; }
+.search { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.edit { display: grid; gap: .5rem; max-width: 20rem; }
+input, textarea, button, .button { padding: .5rem .75rem; border: 1px solid #7a8590; border-radius: 6px; font: inherit; }
+button, .button { border-color: var(--accent); color: #fff; background: var(--accent); cursor: pointer; }
+.button { text-decoration: none; }
+button.link { padding: 0; border: 0; color: #8c1414; background: none; text-decoration: underline; }
+.toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 1.5rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.actions form { margin: 0; }
+button.secondary { color: var(--accent); background: #fff; }
+.pages { display: flex; gap: 1rem; margin: 1rem 0; }
+.success, .error, .empty { padding: .75rem 1rem; border-radius: 6px; }
+.success { background: #e5f5ea; }
+.error { margin: 0; color: #8c1414; background: #fdeaea; }
+.empty { background: #f3f5f7; }
+.behind { margin-top: 2.5rem; padding: 1rem 1.25rem; border-radius: 8px; background: var(--soft); }
+.behind dl { display: flex; flex-wrap: wrap; gap: .75rem 2.5rem; margin: 0; }
+.behind dt { color: var(--muted); font-size: .85rem; }
+.behind dd { margin: 0; overflow-wrap: anywhere; }

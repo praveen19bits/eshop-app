@@ -1,0 +1,17 @@
+# Learn caching: from in-memory to Redis
+
+Small lessons, each with one question and one change. Do them in order, one at a time.
+
+| Lesson | The one question | Status |
+|---|---|---|
+| [0. Start here](00-start-here.md) | What are we building, and why? | Ready |
+| [1. Without a cache](01-without-a-cache.md) | How often do we ask the database the same thing? | Ready |
+| [2. First in-memory cache](02-first-in-memory-cache.md) | What are a hit and a miss? | Ready |
+| 3. Old data | What if the price changes? | Not started |
+| 4. Two app instances | Where does in-memory fail? | Not started |
+| 5. Meet Redis | What is Redis? | Not started |
+| 6. Redis in the app | Does it fix lesson 4? | Not started |
+| 7. An expensive query | When is a cache really worth it? | Not started |
+| 8. Stampede | What if 1,000 users miss together? | Not started |
+| 9. When Redis has problems | What if Redis is down or full? | Not started |
+| 10. Decide | In-memory, Redis, both or none? | Not started |

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, role, content)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|${title} - eshop|">eshop</title>
+  <link rel="stylesheet" th:href="@{/css/eshop.css}">
+</head>
+<body th:class="${role}">
+<header>
+  <a class="brand" th:href="@{/}">eshop</a>
+  <nav aria-label="Roles">
+    <a th:href="@{/shop}" th:attrappend="aria-current=${role == 'shopper' ? 'page' : null}">Priya, shopper</a>
+    <a th:href="@{/manage}" th:attrappend="aria-current=${role == 'manager' ? 'page' : null}">Sam, catalog manager</a>
+  </nav>
+</header>
+<main th:replace="${content}"></main>
+</body>
+</html>
