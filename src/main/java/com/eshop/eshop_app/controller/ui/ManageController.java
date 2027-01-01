@@ -11,6 +11,7 @@ import com.eshop.eshop_app.model.CreateProductCmd;
 import com.eshop.eshop_app.model.ProductId;
 import com.eshop.eshop_app.model.UpdateProductCmd;
 import com.eshop.eshop_app.service.CategoryService;
+import com.eshop.eshop_app.service.ExampleSalesService;
 import com.eshop.eshop_app.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -44,13 +45,22 @@ class ManageController {
 			new CreateProductCmd("EXAMPLE-P2", "Wall clock", "A quiet clock for the wall", new BigDecimal("15.99")),
 			new CreateProductCmd("EXAMPLE-P3", "Headphones", "Headphones with a cable", new BigDecimal("59.99")));
 
+	/** SKU, category and sales of each example product. */
+	private static final List<ExampleSales> EXAMPLE_SALES = List.of(
+			new ExampleSales("EXAMPLE-P1", "Home", List.of(2, 3)), new ExampleSales("EXAMPLE-P2", "Home", List.of(1)),
+			new ExampleSales("EXAMPLE-P3", "Electronics", List.of(4)));
+
 	private final ProductService productService;
 
 	private final CategoryService categoryService;
 
-	ManageController(ProductService productService, CategoryService categoryService) {
+	private final ExampleSalesService exampleSalesService;
+
+	ManageController(ProductService productService, CategoryService categoryService,
+			ExampleSalesService exampleSalesService) {
 		this.productService = productService;
 		this.categoryService = categoryService;
+		this.exampleSalesService = exampleSalesService;
 	}
 
 	/** One page of products, or the products with exactly this name. */
@@ -173,7 +183,7 @@ class ManageController {
 		}
 	}
 
-	/** Adds the example products and categories that are not there yet. */
+	/** Adds the example products, categories and sales that are not there yet. */
 	@PostMapping("/example-data")
 	String addExampleData(RedirectAttributes redirect) {
 		int products = 0;
@@ -192,8 +202,14 @@ class ManageController {
 				categories++;
 			}
 		}
-		redirect.addFlashAttribute("message", (products + categories == 0) ? "The example data is already there."
-				: "Example data added. New products: " + products + ", new categories: " + categories + ".");
+		int sales = 0;
+		for (ExampleSales example : EXAMPLE_SALES) {
+			this.exampleSalesService.assignCategoryIfMissing(example.sku(), example.category());
+			sales += this.exampleSalesService.addSalesIfMissing(example.sku(), example.quantities());
+		}
+		redirect.addFlashAttribute("message", (products + categories + sales == 0) ? "The example data is already there."
+				: "Example data added. New products: " + products + ", new categories: " + categories
+						+ ", new sales: " + sales + ".");
 		return "redirect:/manage";
 	}
 
@@ -211,6 +227,10 @@ class ManageController {
 
 	private static void rejectSku(BindingResult errors) {
 		errors.rejectValue("sku", "duplicate", "Another product already uses this SKU.");
+	}
+
+	private record ExampleSales(String sku, String category, List<Integer> quantities) {
+
 	}
 
 }

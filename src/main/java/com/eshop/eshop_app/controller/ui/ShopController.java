@@ -3,7 +3,9 @@ package com.eshop.eshop_app.controller.ui;
 import java.util.List;
 
 import com.eshop.eshop_app.dto.CategoryResponse;
+import com.eshop.eshop_app.model.CategoryId;
 import com.eshop.eshop_app.model.ProductId;
+import com.eshop.eshop_app.service.BestsellerService;
 import com.eshop.eshop_app.service.CategoryService;
 import com.eshop.eshop_app.service.ProductService;
 import org.springframework.data.domain.PageRequest;
@@ -26,9 +28,13 @@ class ShopController {
 
 	private final CategoryService categoryService;
 
-	ShopController(ProductService productService, CategoryService categoryService) {
+	private final BestsellerService bestsellerService;
+
+	ShopController(ProductService productService, CategoryService categoryService,
+			BestsellerService bestsellerService) {
 		this.productService = productService;
 		this.categoryService = categoryService;
+		this.bestsellerService = bestsellerService;
 	}
 
 	/** The category menu. Spring calls this before every page of this controller. */
@@ -52,6 +58,12 @@ class ShopController {
 	String product(@PathVariable ProductId productId, Model model) {
 		model.addAttribute("product", this.productService.getProduct(productId));
 		return "shop/product";
+	}
+
+	@GetMapping("/categories/{categoryId}")
+	String bestsellers(@PathVariable CategoryId categoryId, Model model) {
+		model.addAttribute("bestsellers", this.bestsellerService.findBestsellers(categoryId));
+		return "shop/bestsellers";
 	}
 
 }

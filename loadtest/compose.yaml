@@ -5,6 +5,7 @@
 #   docker compose run --rm jmeter    seed the database, then run the load test
 #   docker compose run --rm jmeter capacity    seed, then find the most requests per second
 #   docker compose run --rm jmeter by-name     the same, only with searches by name
+#   docker compose run --rm jmeter bestsellers the same, only bestsellers, needs SEED_SALES
 #   docker compose run --rm jmeter burst       10,000 users for a minute, needs burst.env
 name: eshop-loadtest
 
@@ -94,7 +95,7 @@ services:
       timeout: 3s
       retries: 20
 
-  # The product cache, shared by all app replicas.
+  # The cache for products and bestsellers, shared by all app replicas.
   redis:
     image: redis:8-alpine
     healthcheck:
@@ -107,7 +108,7 @@ services:
   seed:
     image: postgres:19-alpine
     profiles: ["load"]
-    command: ["psql", "-h", "postgres", "-U", "eshop", "-d", "eshop", "-v", "products=${SEED_PRODUCTS:-1000}", "-f", "/seed.sql"]
+    command: ["psql", "-h", "postgres", "-U", "eshop", "-d", "eshop", "-v", "products=${SEED_PRODUCTS:-1000}", "-v", "sales=${SEED_SALES:-0}", "-f", "/seed.sql"]
     environment:
       PGPASSWORD: eshop
     volumes:
@@ -158,6 +159,7 @@ services:
       # Only for the link to the dashboard
       GRAFANA_PORT: ${GRAFANA_PORT:-13001}
       SEED_PRODUCTS: ${SEED_PRODUCTS:-1000}
+      SEED_SALES: ${SEED_SALES:-0}
       # Only written to the results, to tell runs apart
       APP_SETTINGS: ${APP_REPLICAS:-2} replicas, ${APP_CPUS:-1} CPU, ${APP_MEMORY:-768m}, ${TOMCAT_MAX_THREADS:-200} threads, pool ${DB_POOL_SIZE:-10}
       HEAP: -Xms${JMETER_HEAP:-1g} -Xmx${JMETER_HEAP:-1g}

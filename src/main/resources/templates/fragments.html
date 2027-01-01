@@ -10,11 +10,11 @@
   </dl>
 </aside>
 
-<!--/* Names only, no links: products get their category in lesson 7. */-->
+<!--/* Each name leads to the bestsellers of the category. */-->
 <nav class="menu" th:fragment="menu(categories)" aria-label="Categories">
   <strong>Categories</strong>
   <ul th:unless="${categories.isEmpty()}">
-    <li th:each="category : ${categories}" th:text="${category.name}"></li>
+    <li th:each="category : ${categories}"><a th:href="@{/shop/categories/{id}(id=${category.id})}" th:text="${category.name}"></a></li>
   </ul>
   <span th:if="${categories.isEmpty()}">None yet. Sam can <a th:href="@{/manage}">add the example data</a>.</span>
 </nav>

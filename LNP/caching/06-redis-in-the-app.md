@@ -236,4 +236,4 @@ It is 10:00. The wall clock costs 15.99, and A and B both use Redis. Redis is em
 
 </details>
 
-**Next:** so far our queries were cheap, so the cache saved little. In lesson 7 we build the bestsellers, an expensive query, and measure what a cache is really worth.
+**Next:** so far our queries were cheap, so the cache saved little. In [lesson 7](07-an-expensive-query.md) we build the bestsellers, an expensive query, and measure what a cache is really worth.

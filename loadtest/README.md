@@ -48,7 +48,7 @@ flowchart LR
     N --> A2["app replica 2 ..."]
     A1 --> D[("PostgreSQL")]
     A2 --> D
-    A1 & A2 --> R[("Redis<br/>product cache")]
+    A1 & A2 --> R[("Redis<br/>cache")]
     A1 & A2 -.->|"JVM, Tomcat, HikariCP"| P["Prometheus"]
     D -.->|"postgres-exporter"| P
     J -.->|"live results"| O["OpenTelemetry<br/>collector"]
@@ -80,6 +80,7 @@ All settings are in [.env](.env), each with a comment. The most important ones:
 | `P99_WINDOW_SECONDS`, `P99_WARMUP_SECONDS` | 20, 40 | Time span of the p99, and time to ignore at the start | `run` |
 | `PERCENT_LIST`, `PERCENT_GET`, `PERCENT_NAME`, `PERCENT_WRITE` | 25, 45, 20, 10 | What users do | `run` |
 | `SEED_PRODUCTS` | 1000 | Products in the database | `run` |
+| `SEED_SALES` | 0 | Sales in the database, only for the test `bestsellers` | `run` |
 | `APP_REPLICAS` | 2 | Number of app containers behind nginx | `up` |
 | `APP_CPUS`, `APP_MEMORY` | 1, 768m | Limits of each replica | `up` |
 | `TOMCAT_MAX_THREADS` | 200 | Most request threads of each replica | `up` |
@@ -144,6 +145,7 @@ nginx and Prometheus find new replicas by themselves within seconds.
 | Seed and run the load test | `docker compose run --rm jmeter` |
 | Seed and run the capacity test | `docker compose run --rm jmeter capacity` |
 | Seed and run the capacity test of the search by name | `docker compose run --rm jmeter by-name` |
+| Seed and run the capacity test of the bestsellers | `docker compose run --rm jmeter bestsellers`, needs `SEED_SALES`, see [lesson 7](../LNP/caching/07-an-expensive-query.md) |
 | Only seed the database | `docker compose run --rm seed` |
 | Stop a running test early | `Ctrl+C` in its window |
 | Status of all containers | `docker compose ps` |
@@ -155,7 +157,7 @@ nginx and Prometheus find new replicas by themselves within seconds.
 
 ## What the test does
 
-1. **Seed.** Deletes all products of the load test database and creates `SEED_PRODUCTS` new ones, so every run starts the same. ([seed.sql](postgres/seed.sql))
+1. **Seed.** Deletes all products of the load test database and creates `SEED_PRODUCTS` new ones, with 10 categories and `SEED_SALES` sales, so every run starts the same. ([seed.sql](postgres/seed.sql))
 2. **Load.** Starts with 20 users and adds 20 every 40 s: 20, 40, 60 ... 400. ([products-load.jmx](jmeter/products-load.jmx)) Each user repeats, with a pause before every request:
 
 | Share | Action | Requests |
@@ -275,7 +277,7 @@ All of them take effect with the next `run`. The number of users, the think time
 
 100 rounds send about 120 requests with the default mix, so [capacity.sh](jmeter/capacity.sh) converts: for 60 requests per second it starts 60 x 100 / 120 = 50 rounds per second. [capacity.groovy](jmeter/capacity.groovy) then calculates the table from `results.jtl`.
 
-If you change a request, change it in both `.jmx` files. The search by name is also in `products-by-name.jmx`.
+If you change a request, change it in both `.jmx` files. The search by name is also in `products-by-name.jmx`. The bestsellers are only in `bestsellers.jmx`.
 
 ## Search by name
 
@@ -439,7 +441,7 @@ Change **one** setting at a time and run the same test again.
 - **Ignore the first steps after a start.** Java is slow until it has compiled the code that runs often. For numbers you want to compare, run the test twice and use the second run.
 - **The numbers are only valid on this computer.** Load generator, app and database share its CPUs. Use them to compare settings, not to predict production.
 - **A few products may be left over** after a test, from users that were stopped between create and delete. The next seed removes them.
-- **The table is created by [schema.sql](postgres/schema.sql), not by Hibernate**, because several replicas would create it at the same time. If you change `ProductEntity` or `CategoryEntity`, change this file too and recreate the database with `docker compose --profile load down -v`.
+- **The table is created by [schema.sql](postgres/schema.sql), not by Hibernate**, because several replicas would create it at the same time. If you change `ProductEntity`, `CategoryEntity` or `SaleEntity`, change this file too and recreate the database with `docker compose --profile load down -v`.
 - **Only for a local computer.** Grafana has no login, the passwords are fixed, and the collector can read the Docker socket. All ports are bound to `127.0.0.1`.
 
 ### Edit the test plan in the JMeter window

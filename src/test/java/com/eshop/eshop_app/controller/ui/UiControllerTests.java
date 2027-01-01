@@ -4,16 +4,21 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
+import com.eshop.eshop_app.dto.BestsellerListResponse;
+import com.eshop.eshop_app.dto.BestsellerResponse;
 import com.eshop.eshop_app.dto.CategoryResponse;
 import com.eshop.eshop_app.dto.PagedResult;
 import com.eshop.eshop_app.dto.ProductResponse;
 import com.eshop.eshop_app.exception.DuplicateSkuException;
 import com.eshop.eshop_app.exception.ResourceNotFoundException;
 import com.eshop.eshop_app.exception.StaleVersionException;
+import com.eshop.eshop_app.model.CategoryId;
 import com.eshop.eshop_app.model.CreateProductCmd;
 import com.eshop.eshop_app.model.ProductId;
 import com.eshop.eshop_app.model.UpdateProductCmd;
+import com.eshop.eshop_app.service.BestsellerService;
 import com.eshop.eshop_app.service.CategoryService;
+import com.eshop.eshop_app.service.ExampleSalesService;
 import com.eshop.eshop_app.service.ProductService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -55,6 +60,12 @@ class UiControllerTests {
 	@MockitoBean
 	private CategoryService categoryService;
 
+	@MockitoBean
+	private BestsellerService bestsellerService;
+
+	@MockitoBean
+	private ExampleSalesService exampleSalesService;
+
 	@Test
 	void showsRoles() throws Exception {
 		this.mockMvc.perform(get("/")).andExpect(status().isOk()).andExpect(content().string(containsString("Priya")));
@@ -80,14 +91,27 @@ class UiControllerTests {
 	}
 
 	@Test
+	void showsBestsellers() throws Exception {
+		given(this.bestsellerService.findBestsellers(new CategoryId("C1")))
+			.willReturn(new BestsellerListResponse(new CategoryResponse("C1", "Home"),
+					List.of(new BestsellerResponse(ID.value(), "Desk lamp", 5))));
+
+		this.mockMvc.perform(get("/shop/categories/C1"))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("1. Desk lamp")))
+			.andExpect(content().string(containsString("5 sold")));
+	}
+
+	@Test
 	void everyShopPageLoadsTheMenu() throws Exception {
 		given(this.categoryService.findCategories()).willReturn(List.of(new CategoryResponse("C1", "Home")));
 		given(this.productService.findProducts(any())).willReturn(page(product("Desk lamp", "24.99")));
 		given(this.productService.getProduct(ID)).willReturn(product("Desk lamp", "24.99"));
 
-		this.mockMvc.perform(get("/shop")).andExpect(content().string(containsString("<li>Home</li>")));
+		String link = "<li><a href=\"/shop/categories/C1\">Home</a></li>";
+		this.mockMvc.perform(get("/shop")).andExpect(content().string(containsString(link)));
 		this.mockMvc.perform(get("/shop/products/{id}", ID.value()))
-			.andExpect(content().string(containsString("<li>Home</li>")));
+			.andExpect(content().string(containsString(link)));
 
 		verify(this.categoryService, times(2)).findCategories();
 	}
@@ -140,7 +164,7 @@ class UiControllerTests {
 
 		this.mockMvc.perform(post("/manage/example-data"))
 			.andExpect(redirectedUrl("/manage"))
-			.andExpect(flash().attribute("message", "Example data added. New products: 2, new categories: 1."));
+			.andExpect(flash().attribute("message", "Example data added. New products: 2, new categories: 1, new sales: 0."));
 	}
 
 	@Test

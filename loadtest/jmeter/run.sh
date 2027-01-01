@@ -5,14 +5,15 @@
 #   run.sh             more and more users (products-load.jmx)
 #   run.sh capacity    more and more requests per second (capacity.sh, products-capacity.jmx)
 #   run.sh by-name     the same, but only searches by name (capacity.sh, products-by-name.jmx)
+#   run.sh bestsellers the same, but only bestsellers (capacity.sh, bestsellers.jmx)
 #   run.sh burst [label]    many users for a short time (burst.sh, products-by-name.jmx)
 set -eu
 
 case "${1:-users}" in
     users) ;;
-    capacity | by-name) exec sh /plans/capacity.sh "$1" ;;
+    capacity | by-name | bestsellers) exec sh /plans/capacity.sh "$1" ;;
     burst) exec sh /plans/burst.sh "${2:-}" ;;
-    *) echo "Unknown test '$1'. Use 'capacity', 'by-name', 'burst', or nothing for the test with users." >&2; exit 2 ;;
+    *) echo "Unknown test '$1'. Use 'capacity', 'by-name', 'bestsellers', 'burst', or nothing for the test with users." >&2; exit 2 ;;
 esac
 
 steps=$(( (MAX_USERS - START_USERS + STEP_USERS - 1) / STEP_USERS + 1 ))

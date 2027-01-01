@@ -169,7 +169,7 @@ class ProductCacheTests {
 	@Test
 	void otherInstanceSharesTheCopyAndItsEviction() {
 		Cache otherInstance = new CacheConfig()
-			.cacheManager("maximumSize=1", Duration.ofSeconds(60), this.connectionFactory)
+			.cacheManager("maximumSize=1", Duration.ofSeconds(60), Duration.ofMinutes(5), this.connectionFactory)
 			.getCache(CacheConfig.PRODUCTS);
 		ProductResponse product = this.service.getProduct(this.lamp.getId());
 		assertThat(otherInstance.get(this.lamp.getId(), ProductResponse.class)).isEqualTo(product);

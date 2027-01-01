@@ -35,7 +35,7 @@ In the lessons you play all three. The app has no login, so these roles are not 
 | J1 | Shopper | Priya opens the shop and sees the category menu | `GET /api/categories` (added in lesson 1) |
 | J2 | Shopper | Priya opens the page of a desk lamp | `GET /api/products/{id}` (exists) |
 | J3 | Catalog manager | Sam lowers the price of the lamp | `PUT /api/products/{id}` (exists) |
-| J4 | Shopper | Priya looks at the bestsellers in "Home" | `GET /api/categories/{id}/bestsellers` (new, lesson 7) |
+| J4 | Shopper | Priya looks at the bestsellers in "Home" | `GET /api/categories/{id}/bestsellers` (added in lesson 7) |
 | J5 | Operations engineer | Alex checks whether the cache protects the database | Grafana and `redis-cli` |
 
 As one story:
@@ -73,7 +73,7 @@ Before we have a cache, step 4 always works, because every page asks the databas
 - **Colors:** blue pages belong to Priya, orange pages to Sam.
 - **Sam's page** can also search, add, edit and delete products. The story above only needs the price.
 - **The box at the bottom** of each page shows the journey, whether it reads or writes, and the matching API request.
-- The category menu (J1) is at the top of every shop page since lesson 1. The bestsellers (J4) come in lesson 7.
+- The category menu (J1) is at the top of every shop page since lesson 1. Since lesson 7, each category in it leads to its bestsellers (J4).
 
 The pages and the API use the same `ProductService`. That is where the cache will go, so both will get it at once:
 
@@ -88,7 +88,7 @@ flowchart LR
 
 ## The tables
 
-We add tables when a lesson needs them. `products` was there from the start, and `categories` came in lesson 1. `sales` and `products.category_id` follow in lesson 7.
+We add tables when a lesson needs them. `products` was there from the start, and `categories` came in lesson 1. `sales` and `products.category_id` came in lesson 7.
 
 ```mermaid
 erDiagram

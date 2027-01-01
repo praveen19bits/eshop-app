@@ -2,7 +2,12 @@ package com.eshop.eshop_app.controller;
 
 import java.util.List;
 
+import com.eshop.eshop_app.dto.BestsellerListResponse;
+import com.eshop.eshop_app.dto.BestsellerResponse;
 import com.eshop.eshop_app.dto.CategoryResponse;
+import com.eshop.eshop_app.exception.ResourceNotFoundException;
+import com.eshop.eshop_app.model.CategoryId;
+import com.eshop.eshop_app.service.BestsellerService;
 import com.eshop.eshop_app.service.CategoryService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +30,9 @@ class CategoryControllerTests {
 	@MockitoBean
 	private CategoryService categoryService;
 
+	@MockitoBean
+	private BestsellerService bestsellerService;
+
 	@Test
 	void listsCategories() throws Exception {
 		given(this.categoryService.findCategories())
@@ -45,6 +53,27 @@ class CategoryControllerTests {
 		this.mockMvc.perform(get("/api/categories"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.data").isEmpty());
+	}
+
+	@Test
+	void listsBestsellers() throws Exception {
+		given(this.bestsellerService.findBestsellers(new CategoryId("C1")))
+			.willReturn(new BestsellerListResponse(new CategoryResponse("C1", "Home"),
+					List.of(new BestsellerResponse("P1", "Desk lamp", 5))));
+
+		this.mockMvc.perform(get("/api/categories/C1/bestsellers"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.category.name").value("Home"))
+			.andExpect(jsonPath("$.data[0].productId").value("P1"))
+			.andExpect(jsonPath("$.data[0].sold").value(5));
+	}
+
+	@Test
+	void rejectsUnknownCategory() throws Exception {
+		given(this.bestsellerService.findBestsellers(new CategoryId("C9")))
+			.willThrow(new ResourceNotFoundException("Category 'C9' not found"));
+
+		this.mockMvc.perform(get("/api/categories/C9/bestsellers")).andExpect(status().isNotFound());
 	}
 
 }

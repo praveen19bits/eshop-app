@@ -11,7 +11,7 @@ Small lessons, each with one question and one change. Do them in order, one at a
 | [4. Two app instances](04-two-app-instances.md) | Where does in-memory fail? | Ready |
 | [5. Meet Redis](05-meet-redis.md) | What is Redis? | Ready |
 | [6. Redis in the app](06-redis-in-the-app.md) | Does it fix lesson 4? | Ready |
-| 7. An expensive query | When is a cache really worth it? | Not started |
+| [7. An expensive query](07-an-expensive-query.md) | When is a cache really worth it? | Ready |
 | 8. Stampede | What if 1,000 users miss together? | Not started |
 | 9. When Redis has problems | What if Redis is down or full? | Not started |
 | 10. Decide | In-memory, Redis, both or none? | Not started |

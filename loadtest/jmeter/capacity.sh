@@ -3,6 +3,7 @@
 #
 #   capacity.sh capacity    all requests, mixed (products-capacity.jmx)
 #   capacity.sh by-name     only searches by name (products-by-name.jmx)
+#   capacity.sh bestsellers only bestsellers (bestsellers.jmx)
 set -eu
 
 if [ "$MAX_P99_MS" -le 0 ]; then
@@ -30,6 +31,15 @@ case "$test" in
         per_100=100
         mix="only searches by name"
         ;;
+    bestsellers)
+        if [ "$SEED_SALES" -le 0 ]; then
+            echo "The bestsellers need sales: set SEED_SALES, for example to 1000000." >&2
+            exit 2
+        fi
+        plan=bestsellers.jmx
+        per_100=100
+        mix="only bestsellers of 10 categories"
+        ;;
     *) echo "Unknown capacity test '$test'." >&2; exit 2 ;;
 esac
 
@@ -46,6 +56,7 @@ max_in_flight=$CAPACITY_MAX_IN_FLIGHT
     echo "mix:        $mix"
     echo "limits:     p99 $MAX_P99_MS ms, $MAX_ERROR_PERCENT % failed"
     echo "products:   $SEED_PRODUCTS"
+    echo "sales:      $SEED_SALES"
     echo "app:        $APP_SETTINGS"
 } | tee "$out/settings.txt"
 
