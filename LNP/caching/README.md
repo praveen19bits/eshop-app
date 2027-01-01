@@ -9,7 +9,7 @@ Small lessons, each with one question and one change. Do them in order, one at a
 | [2. First in-memory cache](02-first-in-memory-cache.md) | What are a hit and a miss? | Ready |
 | [3. Old data](03-old-data.md) | What if the price changes? | Ready |
 | [4. Two app instances](04-two-app-instances.md) | Where does in-memory fail? | Ready |
-| 5. Meet Redis | What is Redis? | Not started |
+| [5. Meet Redis](05-meet-redis.md) | What is Redis? | Ready |
 | 6. Redis in the app | Does it fix lesson 4? | Not started |
 | 7. An expensive query | When is a cache really worth it? | Not started |
 | 8. Stampede | What if 1,000 users miss together? | Not started |

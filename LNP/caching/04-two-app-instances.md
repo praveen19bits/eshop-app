@@ -151,4 +151,4 @@ With the phone number notes: your friend calls only you, so you throw your note 
 
 </details>
 
-**Next:** in lesson 5 we meet Redis, the shared cache. We first use it by hand, without Java.
+**Next:** in [lesson 5](05-meet-redis.md) we meet Redis, the shared cache. We first use it by hand, without Java.
