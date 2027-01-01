@@ -5,6 +5,8 @@
 - **Time:** about 10 minutes
 - **Last updated:** 2027-01-01
 
+> **Already at lesson 3 or later?** Copies now expire after 60 seconds, so you get a new miss every minute, and the menu no longer waits for a restart.
+
 In lesson 1 the app asked the database the same question for every page. Now it remembers the answer.
 
 ## The idea
@@ -137,15 +139,15 @@ The app doesn't know that its copy is old, and today it keeps the copy **until i
 
 1. The app restarts. Is the next request for the menu a hit or a miss?
 2. 1,000 requests had 950 hits. What is the hit rate, and how often did we ask the database?
-3. Another method **inside** `CategoryService` calls `findCategories()`. Does it use the cache?
+3. We add a method `countCategories()` to `CategoryService`, and it calls `findCategories()` in the same class. Does that call use the cache?
 
 <details>
 <summary>Answers</summary>
 
 1. A miss. The copy was in the memory of the app, and that is gone.
 2. 950 ÷ 1,000 = 95%. The other 50 were misses, so we asked the database 50 times.
-3. No. The helper stands *in front of* the class, and a call from inside never passes it. This is a common surprise with `@Cacheable`: no error, just no caching.
+3. No. There are two objects: the helper, which checks the cache, and the real `CategoryService`. Other classes get the helper. But inside the real object, `findCategories()` means `this.findCategories()`, and `this` is the real object, so the call never passes the helper. There is no error, just no caching. The solution is to put the cached method in a different class from its caller.
 
 </details>
 
-**Next:** in lesson 3 we cache the product page too. Then Sam changes a price, and Priya sees the old one.
+**Next:** in [lesson 3](03-old-data.md) we cache the product page too. Then Sam changes a price, and Priya sees the old one.

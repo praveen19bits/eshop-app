@@ -27,7 +27,7 @@
   </ul>
   <nav th:replace="~{fragments :: pages('/shop', ${name}, ${products})}"></nav>
 
-  <aside th:replace="~{fragments :: behind('J1: Priya sees the menu. Before J2: she looks for a product', 'Reads products. The menu comes from the cache after the first time',
+  <aside th:replace="~{fragments :: behind('J1: Priya sees the menu. Before J2: she looks for a product', 'Reads products. The menu comes from the cache if a copy is there',
       ${'GET /api/categories and GET /api/products' + (name.isEmpty() ? '' : '?name=' + name)})}"></aside>
 </main>
 </html>

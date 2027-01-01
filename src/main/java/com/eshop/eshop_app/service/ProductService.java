@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import com.eshop.eshop_app.config.CacheConfig;
 import com.eshop.eshop_app.dto.PagedResult;
 import com.eshop.eshop_app.dto.ProductResponse;
 import com.eshop.eshop_app.entity.ProductEntity;
@@ -20,6 +21,8 @@ import com.eshop.eshop_app.repository.ProductRepository;
 import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -27,7 +30,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Manages the product catalog. SKUs are checked for duplicates on every write. */
+/**
+ * Manages the product catalog. SKUs are checked for duplicates on every write. Every method that
+ * changes or deletes a product must also evict it from {@link CacheConfig#PRODUCTS}.
+ */
 @Service
 public class ProductService {
 
@@ -69,11 +75,23 @@ public class ProductService {
 	}
 
 	/**
-	 * Returns a single product.
+	 * Returns a single product, possibly from the cache. A change made outside this app instance
+	 * can take until the cache entry expires to show up. Use {@link #getCurrentProduct} before
+	 * changing a product.
+	 * @throws ResourceNotFoundException if the product does not exist
+	 */
+	@Cacheable(CacheConfig.PRODUCTS)
+	@Transactional(readOnly = true)
+	public ProductResponse getProduct(ProductId id) {
+		return this.productMapper.toResponse(this.productRepository.getRequired(id));
+	}
+
+	/**
+	 * Returns a single product, always from the database.
 	 * @throws ResourceNotFoundException if the product does not exist
 	 */
 	@Transactional(readOnly = true)
-	public ProductResponse getProduct(ProductId id) {
+	public ProductResponse getCurrentProduct(ProductId id) {
 		return this.productMapper.toResponse(this.productRepository.getRequired(id));
 	}
 
@@ -95,6 +113,7 @@ public class ProductService {
 	 * @throws StaleVersionException if an expected version is given and is not current
 	 * @throws DuplicateSkuException if another product already uses the new SKU
 	 */
+	@CacheEvict(cacheNames = CacheConfig.PRODUCTS, key = "#cmd.id()")
 	@Transactional
 	public ProductResponse updateProduct(UpdateProductCmd cmd) {
 		ProductEntity product = this.productRepository.getRequired(cmd.id());
@@ -111,6 +130,7 @@ public class ProductService {
 	 * @throws ResourceNotFoundException if the product does not exist
 	 * @throws StaleVersionException if the expected version is not current
 	 */
+	@CacheEvict(cacheNames = CacheConfig.PRODUCTS, key = "#id")
 	@Transactional
 	public ProductResponse changePrice(ProductId id, BigDecimal price, long expectedVersion) {
 		ProductEntity product = this.productRepository.getRequired(id);
@@ -128,6 +148,7 @@ public class ProductService {
 	 * @throws ResourceNotFoundException if the product does not exist
 	 * @throws StaleVersionException if an expected version is given and is not current
 	 */
+	@CacheEvict(cacheNames = CacheConfig.PRODUCTS, key = "#id")
 	@Transactional
 	public void deleteProduct(ProductId id, Long expectedVersion) {
 		ProductEntity product = this.productRepository.getRequired(id);

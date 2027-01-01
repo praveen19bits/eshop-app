@@ -26,7 +26,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Pages of the catalog manager. Every successful write ends in a redirect, so a reload never repeats it. */
+/**
+ * Pages of the catalog manager. Every successful write ends in a redirect, so a reload never
+ * repeats it. The forms read the database, never the cache: an old version would be rejected.
+ */
 @Controller
 @RequestMapping("/manage")
 class ManageController {
@@ -90,7 +93,7 @@ class ManageController {
 	@GetMapping("/products/{productId}/edit")
 	String editProduct(@PathVariable ProductId productId, Model model) {
 		model.addAttribute("productId", productId.value());
-		model.addAttribute("productForm", ProductForm.of(this.productService.getProduct(productId)));
+		model.addAttribute("productForm", ProductForm.of(this.productService.getCurrentProduct(productId)));
 		return "manage/form";
 	}
 
@@ -144,7 +147,7 @@ class ManageController {
 
 	@GetMapping("/products/{productId}/price")
 	String editPrice(@PathVariable ProductId productId, Model model) {
-		ProductResponse product = this.productService.getProduct(productId);
+		ProductResponse product = this.productService.getCurrentProduct(productId);
 		model.addAttribute("product", product);
 		model.addAttribute("priceForm", new PriceForm(product.price(), product.version()));
 		return "manage/price";
@@ -154,7 +157,7 @@ class ManageController {
 	String changePrice(@PathVariable ProductId productId, @Valid @ModelAttribute PriceForm priceForm,
 			BindingResult errors, Model model, RedirectAttributes redirect) {
 		if (errors.hasErrors()) {
-			model.addAttribute("product", this.productService.getProduct(productId));
+			model.addAttribute("product", this.productService.getCurrentProduct(productId));
 			return "manage/price";
 		}
 		try {

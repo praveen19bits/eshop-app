@@ -114,7 +114,7 @@ class UiControllerTests {
 	@ParameterizedTest
 	@ValueSource(strings = { "", "-1", "1.999", "abc" })
 	void rejectsInvalidPrice(String price) throws Exception {
-		given(this.productService.getProduct(ID)).willReturn(product("Desk lamp", "24.99"));
+		given(this.productService.getCurrentProduct(ID)).willReturn(product("Desk lamp", "24.99"));
 
 		this.mockMvc.perform(post("/manage/products/{id}/price", ID.value()).param("price", price).param("version", "3"))
 			.andExpect(status().isOk())
@@ -213,7 +213,7 @@ class UiControllerTests {
 
 	@Test
 	void editsProduct() throws Exception {
-		given(this.productService.getProduct(ID)).willReturn(product("Desk lamp", "24.99"));
+		given(this.productService.getCurrentProduct(ID)).willReturn(product("Desk lamp", "24.99"));
 		given(this.productService.updateProduct(any())).willReturn(product("Big lamp", "30.00"));
 
 		this.mockMvc.perform(get("/manage/products/{id}/edit", ID.value()))

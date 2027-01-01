@@ -68,7 +68,7 @@ Open <http://localhost:8080> and play the story:
 3. Open a second browser tab as **Sam** and change the price to 19.99 (J3).
 4. Go back to Priya's tab and **reload**. She sees 19.99, and the version went up by one.
 
-Today step 4 always works, because every page asks the database. **Remember this moment:** in lesson 3 we add a cache, and Priya will still see 24.99.
+Before we have a cache, step 4 always works, because every page asks the database. **Remember this moment:** in [lesson 3](03-old-data.md) we cache the product, and then it needs extra care to keep step 4 working.
 
 - **Colors:** blue pages belong to Priya, orange pages to Sam.
 - **Sam's page** can also search, add, edit and delete products. The story above only needs the price.

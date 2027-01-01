@@ -26,7 +26,7 @@ public class CategoryService {
 
 	/**
 	 * Returns all categories by name. Only the first call asks the database; later calls get the
-	 * remembered answer until the app restarts, also after a change. An empty menu is not
+	 * remembered answer until it expires, so a new category can show up late. An empty menu is not
 	 * remembered, so the first categories show up at once.
 	 */
 	@Cacheable(cacheNames = CacheConfig.CATEGORIES, unless = "#result.isEmpty()")
