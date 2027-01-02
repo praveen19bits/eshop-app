@@ -265,4 +265,4 @@ The lamp costs 24.99, and its copy was stored in Redis at 10:00:00 with 60 secon
 
 </details>
 
-**Next:** we have used memory, Redis, and no cache at all. How do you choose? That is lesson 10.
+**Next:** we have used memory, Redis, and no cache at all. How do you choose? That is [lesson 10](10-decide.md).

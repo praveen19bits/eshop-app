@@ -14,4 +14,4 @@ Small lessons, each with one question and one change. Do them in order, one at a
 | [7. An expensive query](07-an-expensive-query.md) | When is a cache really worth it? | Ready |
 | [8. Stampede](08-stampede.md) | What if 1,000 users miss together? | Ready |
 | [9. When Redis has problems](09-when-redis-has-problems.md) | What if Redis is down or full? | Ready |
-| 10. Decide | In-memory, Redis, both or none? | Not started |
+| [10. Decide](10-decide.md) | In-memory, Redis, both or none? | Ready |
