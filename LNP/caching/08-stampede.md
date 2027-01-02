@@ -267,4 +267,4 @@ So the time limit must be longer than the slowest query. But if it is too long, 
 
 </details>
 
-**Next:** now even our lock depends on Redis. What if Redis is down, or full? That is lesson 9.
+**Next:** now even our lock depends on Redis. What if Redis is down, or full? That is [lesson 9](09-when-redis-has-problems.md).

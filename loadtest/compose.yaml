@@ -98,6 +98,8 @@ services:
   # The cache for products and bestsellers, shared by all app replicas.
   redis:
     image: redis:8-alpine
+    # The same settings as in ../compose.yaml.
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 3s

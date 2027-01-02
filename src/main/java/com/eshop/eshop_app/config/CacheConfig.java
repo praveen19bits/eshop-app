@@ -11,8 +11,11 @@ import com.eshop.eshop_app.model.CategoryId;
 import com.eshop.eshop_app.model.ProductId;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.CachingConfigurer;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.caffeine.CaffeineCacheManager;
+import org.springframework.cache.interceptor.CacheErrorHandler;
+import org.springframework.cache.interceptor.LoggingCacheErrorHandler;
 import org.springframework.cache.support.CompositeCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -36,7 +39,7 @@ import org.springframework.data.redis.serializer.RedisSerializationContext.Seria
 // evicted only after the change is committed.
 @Configuration
 @EnableCaching(order = Ordered.LOWEST_PRECEDENCE - 1)
-public class CacheConfig {
+public class CacheConfig implements CachingConfigurer {
 
 	/** Holds the category menu as one entry. In memory, separate in each app instance. */
 	public static final String CATEGORIES = "categories";
@@ -74,6 +77,15 @@ public class CacheConfig {
 						(locking) -> locking.enable((lock) -> lock.sleepTime(LOCK_CHECK_INTERVAL)
 							.lockTimeout(TtlFunction.just(LOCK_TIMEOUT)))),
 						Map.of(BESTSELLERS, redisCache(BestsellerListResponse.class, bestsellersTimeToLive))));
+	}
+
+	/**
+	 * Keeps the shop working without Redis: a cache that fails is logged as a warning and counts as
+	 * a miss. If an eviction fails, the old product can be shown until its entry expires.
+	 */
+	@Override
+	public CacheErrorHandler errorHandler() {
+		return new LoggingCacheErrorHandler();
 	}
 
 	private static CacheManager inMemory(String spec) {

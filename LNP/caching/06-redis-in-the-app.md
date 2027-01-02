@@ -201,7 +201,7 @@ So the answer is **yes, Redis fixes lesson 4**. B even uses what A has already r
 ## What Redis did not fix
 
 - **A change directly in the database.** Nobody sends `DEL`, so the old price stays for up to 60 seconds, as in lesson 3.
-- **A new problem: Redis can fail.** We stopped Redis and opened a product: error 500. The product was safe in PostgreSQL, but the app couldn't ask its cache. The product list still worked, because it isn't cached. We solve this in lesson 9.
+- **A new problem: Redis can fail.** We stopped Redis and opened a product: error 500. The product was safe in PostgreSQL, but the app couldn't ask its cache. The product list still worked, because it isn't cached. We solve this in [lesson 9](09-when-redis-has-problems.md).
 
 ## Check your understanding
 

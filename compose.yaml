@@ -19,6 +19,9 @@ services:
   # Only a cache: everything in it can be read from PostgreSQL again.
   redis:
     image: redis:8-alpine
+    # When the memory is full, remove the entries that nobody has used for the longest time. By
+    # default, Redis removes nothing and refuses new entries.
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
     ports:
       - "${REDIS_PORT:-6379}:6379"
     healthcheck:
