@@ -2,7 +2,7 @@
 
 - **Question:** In-memory, Redis, both or none?
 - **Roles and journeys:** You are the developer now. You decide for Priya (J1, J2, J4), Sam (J3) and Alex (J5)
-- **Time:** about 20 minutes
+- **Time:** about 25 minutes
 - **Last updated:** 2027-01-02
 
 This lesson changes no code. It puts our measurements side by side, so that you can decide for yourself next time.
@@ -142,6 +142,65 @@ bestsellers     49 hits     2 misses   hit rate 96%
 
 - **More visitors, better hit rate.** When you click around alone, it is lower, because copies expire before you come back. So measure with real visitors, not alone.
 - **Why 2 misses for one list?** That is the lock from lesson 8. The app looks, finds nothing, takes the lock, and **looks again**, because somebody else may have just stored the list. The query still ran only once.
+
+## `@CacheEvict` and the eviction policy
+
+Both remove entries from the cache, and both are called "evict". But they solve **different problems**:
+
+- **`@CacheEvict`: "this copy is wrong."** Our app removes it, because the data has changed.
+- **Eviction policy: "there is no room."** Redis removes something, because its memory is full.
+
+On the whiteboard: you wipe off the price of the clock because it has changed. That is `@CacheEvict`. Your colleague wipes off a number that nobody has asked for in a long time, because the board is full. That is the policy.
+
+| | `@CacheEvict` | Eviction policy |
+|---|---|---|
+| Why is it removed? | The copy is **old** | The memory is **full** |
+| Who decides? | Our app | Redis |
+| When? | After Sam's change is saved | When a new entry needs room |
+| Which entry? | Exactly the one that changed | One that hasn't been used for a long time |
+| Is the removed copy wrong? | Yes | No, it was still correct |
+| Where do we set it? | On the method in `ProductService` | In `compose.yaml`, for all of Redis |
+| If it's missing | Priya sees an **old price** until the copy expires | A full Redis **refuses new copies**, so more visits ask PostgreSQL |
+
+### Both in one example
+
+Imagine that Redis has room for only 3 products:
+
+| Step | What happens | Who removes what? | In Redis, last used first |
+|---|---|---|---|
+| 1 | Visitors open the headphones, then the lamp, then the clock | | Clock 15.99, lamp 24.99, headphones 59.99 |
+| 2 | Sam changes the clock to 12.99 | **`@CacheEvict`** removes the **clock**, because its price is wrong now | Lamp, headphones |
+| 3 | Priya opens the clock: a miss, so PostgreSQL answers | | Clock **12.99**, lamp, headphones |
+| 4 | Ben opens a mug: a miss, and there is no room | **The policy** removes the **headphones**, because nobody has used them for the longest time | Mug, clock, lamp |
+
+In step 2 there was enough room, so the policy had nothing to do. In step 4 no price had changed, so `@CacheEvict` had nothing to do. Neither can replace the other: Redis doesn't know that a price has changed in PostgreSQL, and our app doesn't know that Redis is full.
+
+In the code, step 2 is one line:
+
+```java
+@CacheEvict(cacheNames = CacheConfig.PRODUCTS, key = "#id")
+public ProductResponse changePrice(ProductId id, BigDecimal price, long expectedVersion) {
+```
+
+`key = "#id"` means: remove the entry of the product whose `id` was passed in. Spring sends `DEL products::<id>` to Redis after the price is saved.
+
+### When do you use which?
+
+It is not one or the other. Expiry is the third way in which an entry can go:
+
+| Way | Protects you from | Use it |
+|---|---|---|
+| `@CacheEvict` | Old data after a change **in our app** | When users should see a change at once, and you know which entry it affects |
+| Expiry | Old data that nobody removed, for example after a change directly in the database | **Always** |
+| Eviction policy | A full memory | **Always**, when Redis is used as a cache |
+
+In our shop:
+
+| Data | `@CacheEvict` | Expiry | Policy |
+|---|---|---|---|
+| Product | **Yes**, a price must be right at once | 60 s | `allkeys-lru` |
+| Bestsellers | **No**. Every sale changes them, so we would remove the list all the time. A few minutes old is fine | 5 min | `allkeys-lru` |
+| Menu, in memory | No, it rarely changes | 60 s | `maximumSize=1000` in `application.properties`. It does the same job for the memory of the app |
 
 ## The rules we learned
 
