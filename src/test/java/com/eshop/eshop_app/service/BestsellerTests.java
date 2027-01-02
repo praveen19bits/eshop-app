@@ -101,11 +101,11 @@ class BestsellerTests {
 	}
 
 	@Test
-	void doesNotRememberAnEmptyList() {
+	void remembersAnEmptyListToo() {
 		CategoryId garden = this.categories.save(CategoryEntity.create("Garden")).getId();
 
 		assertThat(this.service.findBestsellers(garden).data()).isEmpty();
-		assertThat(this.redis.hasKey("bestsellers::" + garden.value())).isFalse();
+		assertThat(this.redis.hasKey("bestsellers::" + garden.value())).isTrue();
 	}
 
 	@Test

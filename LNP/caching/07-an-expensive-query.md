@@ -72,6 +72,8 @@ limit 10
 public BestsellerListResponse findBestsellers(CategoryId categoryId)
 ```
 
+`unless` means: don't store an empty list. In the code you now see `sync = true` instead, which comes in [lesson 8](08-stampede.md).
+
 **3. Where and how long**, in [CacheConfig](../../src/main/java/com/eshop/eshop_app/config/CacheConfig.java) and [application.properties](../../src/main/resources/application.properties):
 
 | Cache | Where | How long | Why |
@@ -204,4 +206,4 @@ The line only grows. If Priya comes after 10 seconds, 80 queries are ahead of he
 
 </details>
 
-**Next:** the list expires every 5 minutes. What if 1,000 visitors come at exactly that moment, and all of them miss? That is lesson 8.
+**Next:** the list expires every 5 minutes. What if 1,000 visitors come at exactly that moment, and all of them miss? That is [lesson 8](08-stampede.md).

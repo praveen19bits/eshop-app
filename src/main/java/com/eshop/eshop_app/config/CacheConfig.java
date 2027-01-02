@@ -3,6 +3,7 @@ package com.eshop.eshop_app.config;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import com.eshop.eshop_app.dto.BestsellerListResponse;
 import com.eshop.eshop_app.dto.ProductResponse;
@@ -19,6 +20,8 @@ import org.springframework.core.Ordered;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.cache.RedisCacheWriter;
+import org.springframework.data.redis.cache.RedisCacheWriter.CacheLockingConfigurer;
+import org.springframework.data.redis.cache.RedisCacheWriter.TtlFunction;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.serializer.JacksonJsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext.SerializationPair;
@@ -44,6 +47,18 @@ public class CacheConfig {
 	/** Holds one bestseller list per category, with its {@code CategoryId} as the key. In Redis. */
 	public static final String BESTSELLERS = "bestsellers";
 
+	/**
+	 * How long a lock can stay when nobody removes it, because its app instance crashed. Longer than
+	 * the slowest query behind a locked cache. If a query takes even longer, a second one may start.
+	 */
+	private static final Duration LOCK_TIMEOUT = Duration.ofSeconds(10);
+
+	/**
+	 * How long a waiting request sleeps before it looks at the lock again. Waiting requests get the
+	 * lock one after the other, so a long sleep adds up. A short one means more commands for Redis.
+	 */
+	private static final Duration LOCK_CHECK_INTERVAL = Duration.ofMillis(10);
+
 	/** Looks up each cache by its name, so {@code @Cacheable} doesn't need to know where it is. */
 	@Bean
 	public CacheManager cacheManager(@Value("${eshop.cache.categories.spec}") String categoriesSpec,
@@ -51,8 +66,14 @@ public class CacheConfig {
 			@Value("${eshop.cache.bestsellers.time-to-live}") Duration bestsellersTimeToLive,
 			RedisConnectionFactory connectionFactory) {
 		return new CompositeCacheManager(inMemory(categoriesSpec),
-				redis(connectionFactory, Map.of(PRODUCTS, redisCache(ProductResponse.class, productsTimeToLive),
-						BESTSELLERS, redisCache(BestsellerListResponse.class, bestsellersTimeToLive))));
+				redis(writer(connectionFactory, CacheLockingConfigurer::disable),
+						Map.of(PRODUCTS, redisCache(ProductResponse.class, productsTimeToLive))),
+				// The lock lets only one request run the expensive query, in all app instances together.
+				// It needs @Cacheable(sync = true), and it locks the lists of all categories.
+				redis(writer(connectionFactory,
+						(locking) -> locking.enable((lock) -> lock.sleepTime(LOCK_CHECK_INTERVAL)
+							.lockTimeout(TtlFunction.just(LOCK_TIMEOUT)))),
+						Map.of(BESTSELLERS, redisCache(BestsellerListResponse.class, bestsellersTimeToLive))));
 	}
 
 	private static CacheManager inMemory(String spec) {
@@ -62,12 +83,16 @@ public class CacheConfig {
 		return manager;
 	}
 
-	private static CacheManager redis(RedisConnectionFactory connectionFactory,
-			Map<String, RedisCacheConfiguration> caches) {
+	/** Sends the commands of a cache to Redis. */
+	private static RedisCacheWriter writer(RedisConnectionFactory connectionFactory,
+			Consumer<CacheLockingConfigurer> locking) {
 		// By default, Redis is told to evict in the background, and the next read could still
 		// find the old product.
-		RedisCacheWriter writer = RedisCacheWriter.create(connectionFactory,
-				(configurer) -> configurer.immediateWrites().collectStatistics());
+		return RedisCacheWriter.create(connectionFactory,
+				(configurer) -> configurer.immediateWrites().collectStatistics().cacheLocking(locking));
+	}
+
+	private static CacheManager redis(RedisCacheWriter writer, Map<String, RedisCacheConfiguration> caches) {
 		RedisCacheManager manager = RedisCacheManager.builder(writer)
 			.withInitialCacheConfigurations(caches)
 			.disableCreateOnMissingCache()

@@ -30,10 +30,12 @@ public class BestsellerService {
 
 	/**
 	 * Returns the 10 most sold products of a category. New sales, renamed and deleted products
-	 * show up only when the cache entry expires. An empty list is not remembered.
+	 * show up only when the cache entry expires. That is also true for an empty list.
+	 * If many requests miss at the same time, one runs the query and the others wait for its list.
 	 * @throws ResourceNotFoundException if the category does not exist
 	 */
-	@Cacheable(cacheNames = CacheConfig.BESTSELLERS, unless = "#result.data().isEmpty()")
+	// Works together with the lock in CacheConfig. Without the lock, "sync" has no effect with Redis.
+	@Cacheable(cacheNames = CacheConfig.BESTSELLERS, sync = true)
 	@Transactional(readOnly = true)
 	public BestsellerListResponse findBestsellers(CategoryId categoryId) {
 		CategoryEntity category = this.categoryRepository.findById(categoryId)
